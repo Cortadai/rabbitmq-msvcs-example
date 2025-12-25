@@ -1,0 +1,102 @@
+# ====================
+# Maven
+# ====================
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ====================
+# IDE - IntelliJ IDEA
+# ====================
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+# ====================
+# IDE - Eclipse
+# ====================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+# ====================
+# IDE - NetBeans
+# ====================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ====================
+# IDE - VS Code
+# ====================
+.vscode/
+
+# ====================
+# OS Files
+# ====================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ====================
+# Logs
+# ====================
+*.log
+logs/
+
+# ====================
+# Docker
+# ====================
+# Keep Dockerfiles, ignore build cache if any
+.docker/
+
+# ====================
+# Spring Boot
+# ====================
+HELP.md
+
+# ====================
+# H2 Database
+# ====================
+*.db
+*.trace.db
+*.lock.db
+
+# ====================
+# Environment
+# ====================
+.env
+.env.local
+*.env
+
+# ====================
+# Secrets (never commit these!)
+# ====================
+**/secrets/
+**/credentials/
+*.pem
+*.key
+*.p12
+*.jks

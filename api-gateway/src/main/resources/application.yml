@@ -1,0 +1,59 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # Habilitar discovery locator para rutas automaticas
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+      # Rutas explicitas (se agregaran en Fase 2)
+      routes:
+        - id: solicitudes-service
+          uri: lb://solicitudes-service
+          predicates:
+            - Path=/api/solicitudes/**
+
+        - id: auditoria-service
+          uri: lb://auditoria-service
+          predicates:
+            - Path=/api/auditoria/**
+
+      # Configuracion global
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+
+# Eureka Client
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
+    # Reducir tiempo de registro inicial
+    initial-instance-info-replication-interval-seconds: 5
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    # Hostname para Docker
+    hostname: ${HOSTNAME:localhost}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.cloud.loadbalancer: WARN
