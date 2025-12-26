@@ -28,6 +28,15 @@ public class AuditListener {
         log.info("[AUDIT] Evento recibido: {} | solicitudId: {}",
                 event.type(), event.solicitud().id());
 
+        // Simulacion de fallo para probar DLQ/Retry
+        // Si el solicitante contiene "FAIL", forzamos un error
+        if (event.solicitud().solicitante() != null
+                && event.solicitud().solicitante().contains("FAIL")) {
+            log.error("[AUDIT] Simulando fallo para probar DLQ - solicitante: {}",
+                    event.solicitud().solicitante());
+            throw new RuntimeException("Fallo simulado para pruebas de resiliencia");
+        }
+
         AuditEntry entry = new AuditEntry();
         entry.setEventId(event.eventId());
         entry.setEventType(event.type().name());

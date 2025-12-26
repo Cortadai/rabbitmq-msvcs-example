@@ -27,6 +27,10 @@ Asegurate de que estos puertos estan libres:
 | 8085 | auditoria-service |
 | 8086 | documentos-service |
 | 8087 | integraciones-service |
+| 9411 | Zipkin (Tracing) |
+| 9090 | Prometheus (Metricas) |
+| 3000 | Grafana (Dashboards) |
+| 3100 | Loki (Logs) |
 
 ---
 
@@ -232,6 +236,62 @@ Abre http://localhost:8085/h2-console
 
 ```sql
 SELECT * FROM AUDIT_ENTRY ORDER BY RECEIVED_AT DESC;
+```
+
+### 5. Observabilidad (3 Pilares)
+
+**Zipkin (Distributed Tracing)**
+
+Abre http://localhost:9411
+
+1. Click en "Run Query" para ver traces recientes
+2. Selecciona un trace para ver el flujo completo
+3. Verifica spans de: Gateway → Solicitudes → Validacion → RabbitMQ → Consumers
+
+**Prometheus (Metricas)**
+
+Abre http://localhost:9090
+
+```promql
+# Verificar targets activos
+Status > Targets
+
+# Metricas de ejemplo
+http_server_requests_seconds_count
+jvm_memory_used_bytes
+rabbitmq_consumed_total
+```
+
+**Grafana (Dashboards)**
+
+Abre http://localhost:3000 (usuario: admin, password: admin)
+
+1. Ir a Dashboards > Browse
+2. Abrir "Microservices Dashboard" para metricas
+3. Abrir "Logs Dashboard" para logs centralizados
+4. Explorar logs por servicio con query: `{container_name=~".*solicitudes.*"}`
+
+**Loki (Logs)**
+
+Verificar que Loki esta funcionando:
+```bash
+curl http://localhost:3100/ready
+# Esperado: ready
+```
+
+### 6. Resiliencia (DLQ)
+
+**RabbitMQ - Dead Letter Queues**
+
+Abre http://localhost:15672 (guest/guest) > Queues
+
+Verifica que existen:
+- `solicitudes.dlq` - Dead Letter Queue
+- `solicitudes.parking-lot` - Mensajes irrecuperables
+
+```bash
+# Ver mensajes en DLQ
+docker exec rabbitmq rabbitmqctl list_queues name messages | grep -E "dlq|parking"
 ```
 
 ---
