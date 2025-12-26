@@ -14,13 +14,14 @@ POC de arquitectura de microservicios con stack Netflix (Eureka, Gateway, Feign)
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
-| **Fase 1** | Infraestructura base: Eureka + Gateway + RabbitMQ | Pendiente |
-| **Fase 2** | Servicio core: solicitudes + validacion (Feign) | Pendiente |
-| **Fase 3** | Consumers: notificaciones + auditoria + documentos | Pendiente |
-| **Fase 4** | Consumer: integraciones (APIs externas, webhooks) | Pendiente |
-| **Fase 5** | Observabilidad: Zipkin (tracing distribuido) | Pendiente |
-| **Fase 6** | Observabilidad: Prometheus + Grafana (metricas) | Pendiente |
-| **Fase 7** | Resiliencia: DLQ + Retry en RabbitMQ | Pendiente |
+| **Fase 1** | Infraestructura base: Eureka + Gateway + RabbitMQ | ✅ Completada |
+| **Fase 2** | Servicio core: solicitudes + validacion (Feign) | ✅ Completada |
+| **Fase 3** | Consumers: notificaciones + auditoria + documentos | ✅ Completada |
+| **Fase 4** | Consumer: integraciones (APIs externas, webhooks) | ✅ Completada |
+| **Fase 5** | Observabilidad: Zipkin (tracing distribuido) | ✅ Completada |
+| **Fase 6** | Observabilidad: Prometheus + Grafana (metricas) | ✅ Completada |
+| **Fase 6.5** | Logs Centralizados: Loki + Promtail | ✅ Completada |
+| **Fase 7** | Resiliencia: DLQ + Retry en RabbitMQ | ✅ Completada |
 
 ---
 
@@ -38,7 +39,9 @@ POC de arquitectura de microservicios con stack Netflix (Eureka, Gateway, Feign)
 | RabbitMQ | 3.12+ | Message broker |
 | **Zipkin** | 3.x | **Tracing distribuido** |
 | **Prometheus** | 2.x | **Recoleccion de metricas** |
-| **Grafana** | 10.x | **Visualizacion de metricas** |
+| **Grafana** | 10.x | **Visualizacion de metricas y logs** |
+| **Loki** | 3.x | **Agregacion de logs** |
+| **Promtail** | 3.x | **Recolector de logs** |
 | Micrometer | - | Metricas para Spring Boot |
 | H2 | - | BD en memoria (auditoria) |
 | Docker Compose | - | Orquestacion local |
@@ -108,6 +111,8 @@ POC de arquitectura de microservicios con stack Netflix (Eureka, Gateway, Feign)
 | **zipkin** | 9411 | - | **Tracing distribuido** |
 | **prometheus** | 9090 | - | **Recoleccion metricas** |
 | **grafana** | 3000 | - | **Dashboards** |
+| **loki** | 3100 | - | **Agregacion de logs** |
+| **promtail** | - | - | **Recolector de logs** |
 
 ---
 
@@ -154,11 +159,16 @@ poc-microservicios/
     +-- prometheus/
     |   +-- prometheus.yml               <- Scrape config
     +-- grafana/
-        +-- provisioning/
-            +-- dashboards/
-            |   +-- microservices.json   <- Dashboard pre-configurado
-            +-- datasources/
-                +-- datasources.yml      <- Prometheus como datasource
+    |   +-- provisioning/
+    |       +-- dashboards/
+    |       |   +-- microservices.json   <- Dashboard metricas
+    |       |   +-- logs-dashboard.json  <- Dashboard logs
+    |       +-- datasources/
+    |           +-- datasources.yml      <- Prometheus + Loki
+    +-- loki/
+    |   +-- loki-config.yml              <- Configuracion Loki
+    +-- promtail/
+        +-- promtail-config.yml          <- Recolector de logs
 ```
 
 ---
@@ -1064,13 +1074,14 @@ curl http://localhost:8080/api/auditoria/solicitud/{id}
 | 8080 | API Gateway |
 | 8081 | Solicitudes Service |
 | 8082 | Validacion Service |
-| 8083 | Notificaciones Service |
-| 8084 | Documentos Service |
+| 8084 | Notificaciones Service |
 | 8085 | Auditoria Service |
-| 8086 | Integraciones Service |
+| 8086 | Documentos Service |
+| 8087 | Integraciones Service |
 | 9411 | Zipkin |
 | 9090 | Prometheus |
 | 3000 | Grafana |
+| 3100 | Loki |
 
 ---
 

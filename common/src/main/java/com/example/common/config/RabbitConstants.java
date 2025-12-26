@@ -48,6 +48,33 @@ public final class RabbitConstants {
      */
     public static final String DLQ_QUEUE = "solicitudes.dlq";
 
+    /**
+     * Parking Lot Queue para mensajes que excedieron reintentos.
+     */
+    public static final String PARKING_LOT_QUEUE = "solicitudes.parking-lot";
+
+    // ==================== RETRY CONFIGURATION ====================
+
+    /**
+     * Numero maximo de reintentos antes de enviar a parking lot.
+     */
+    public static final int MAX_RETRY_ATTEMPTS = 3;
+
+    /**
+     * Delay inicial para backoff exponencial (ms).
+     */
+    public static final long INITIAL_RETRY_DELAY = 1000L;
+
+    /**
+     * Multiplicador para backoff exponencial.
+     */
+    public static final double RETRY_MULTIPLIER = 2.0;
+
+    /**
+     * Delay maximo para backoff (ms).
+     */
+    public static final long MAX_RETRY_DELAY = 10000L;
+
     // ==================== ROUTING KEYS ====================
 
     /**

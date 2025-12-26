@@ -1,0 +1,60 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  # Collect logs from Docker container log files
+  - job_name: containers
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: containerlogs
+          __path__: /var/lib/docker/containers/*/*log
+
+    pipeline_stages:
+      # Parse Docker JSON log format
+      - json:
+          expressions:
+            output: log
+            stream: stream
+            time: time
+            attrs:
+
+      # Extract container name from attrs if present
+      - json:
+          expressions:
+            tag:
+          source: attrs
+
+      # Parse container name from tag (format: container_name|container_id)
+      - regex:
+          expression: (?P<container_name>[a-zA-Z][a-zA-Z0-9_.-]+)
+          source: tag
+
+      # Parse trace correlation from Spring Boot logs [service,traceId,spanId]
+      - regex:
+          expression: '\[(?P<service_name>[a-z\-]+),(?P<trace_id>[a-f0-9]*),(?P<span_id>[a-f0-9]*)\]'
+          source: output
+
+      # Add timestamp
+      - timestamp:
+          source: time
+          format: RFC3339Nano
+
+      # Add labels for filtering
+      - labels:
+          stream:
+          container_name:
+          service_name:
+          trace_id:
+
+      # Use the actual log content as output
+      - output:
+          source: output

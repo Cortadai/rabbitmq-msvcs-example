@@ -33,6 +33,10 @@ flowchart TB
         INT[integraciones-service :8087]
     end
 
+    subgraph Observability["Observabilidad"]
+        ZIP[Zipkin :9411]
+    end
+
     subgraph External["Sistemas Externos Simulados"]
         RC[Registro Civil]
         HAC[Hacienda]
@@ -64,6 +68,14 @@ flowchart TB
     DOC -.-> EUR
     INT -.-> EUR
     GW -.-> EUR
+
+    GW -.->|traces| ZIP
+    SOL -.->|traces| ZIP
+    VAL -.->|traces| ZIP
+    AUD -.->|traces| ZIP
+    NOT -.->|traces| ZIP
+    DOC -.->|traces| ZIP
+    INT -.->|traces| ZIP
 ```
 
 ## Patrones de Comunicacion

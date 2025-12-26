@@ -17,6 +17,12 @@ Este proyecto demuestra una arquitectura de microservicios completa para un sist
 | Spring Cloud Gateway | - | API Gateway |
 | OpenFeign | - | Cliente HTTP declarativo |
 | RabbitMQ | 3.12 | Message Broker |
+| Zipkin | 3 | Distributed Tracing |
+| Prometheus | 2.48 | Recoleccion de metricas |
+| Grafana | 10.2 | Visualizacion de metricas |
+| Micrometer | 1.2.2 | Instrumentacion |
+| Loki | 3.0 | Agregacion de logs |
+| Promtail | 3.0 | Recolector de logs Docker |
 | H2 Database | - | Base de datos embebida |
 | Docker Compose | - | Orquestacion de contenedores |
 
@@ -105,15 +111,21 @@ curl -X POST http://localhost:8080/api/solicitudes \
 - [Catalogo de Servicios](./SERVICES.md)
 - [Guia de Arranque](./GETTING-STARTED.md)
 - [Guia de Pruebas](./TESTING-GUIDE.md)
+- [Observabilidad (Traces, Metricas, Logs)](./OBSERVABILITY.md)
+- [Resiliencia (DLQ, Retry, Parking Lot)](./RESILIENCE.md)
 
 ## URLs Utiles
 
-| Recurso | URL |
-|---------|-----|
-| Eureka Dashboard | http://localhost:8761 |
-| RabbitMQ Management | http://localhost:15672 (guest/guest) |
-| API Gateway | http://localhost:8080 |
-| H2 Console (Auditoria) | http://localhost:8085/h2-console |
+| Recurso | URL | Credenciales |
+|---------|-----|--------------|
+| Eureka Dashboard | http://localhost:8761 | - |
+| RabbitMQ Management | http://localhost:15672 | guest/guest |
+| API Gateway | http://localhost:8080 | - |
+| Zipkin UI | http://localhost:9411 | - |
+| Prometheus | http://localhost:9090 | - |
+| Grafana | http://localhost:3000 | admin/admin |
+| Loki API | http://localhost:3100 | - |
+| H2 Console (Auditoria) | http://localhost:8085/h2-console | - |
 
 ## Fases del Proyecto
 
@@ -121,9 +133,10 @@ curl -X POST http://localhost:8080/api/solicitudes \
 - [x] **Fase 2**: Servicios core (Solicitudes, Validacion, Feign)
 - [x] **Fase 3**: Consumers (Auditoria, Notificaciones, Documentos)
 - [x] **Fase 4**: Integraciones externas simuladas
-- [ ] **Fase 5**: Observabilidad (Zipkin, Micrometer)
-- [ ] **Fase 6**: Metricas (Prometheus, Grafana)
-- [ ] **Fase 7**: Resilience4j y patrones de resiliencia
+- [x] **Fase 5**: Observabilidad (Zipkin, Micrometer Tracing)
+- [x] **Fase 6**: Metricas (Prometheus, Grafana)
+- [x] **Fase 6.5**: Logs centralizados (Loki, Promtail)
+- [x] **Fase 7**: Resiliencia (DLQ, Retry, Parking Lot)
 
 ## Licencia
 

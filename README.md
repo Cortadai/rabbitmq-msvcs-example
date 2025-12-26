@@ -104,14 +104,32 @@ POST /api/solicitudes
               └──► INTEGRACION_COMPLETADA ──► auditoria + notificaciones
 ```
 
+## Observabilidad (3 Pilares)
+
+| Pilar | Herramienta | URL |
+|-------|-------------|-----|
+| Traces | Zipkin | http://localhost:9411 |
+| Metricas | Prometheus + Grafana | http://localhost:3000 (admin/admin) |
+| Logs | Loki + Promtail | Integrado en Grafana |
+
+## Resiliencia
+
+- **Dead Letter Exchange (DLX)**: `solicitudes.dlx`
+- **Dead Letter Queue (DLQ)**: `solicitudes.dlq`
+- **Parking Lot**: `solicitudes.parking-lot`
+- **Retry**: 3 intentos con backoff exponencial (1s, 2s, 4s)
+
 ## URLs Utiles
 
-| Recurso | URL |
-|---------|-----|
-| Eureka Dashboard | http://localhost:8761 |
-| RabbitMQ Management | http://localhost:15672 (guest/guest) |
-| API Gateway | http://localhost:8080 |
-| H2 Console | http://localhost:8085/h2-console |
+| Recurso | URL | Credenciales |
+|---------|-----|--------------|
+| Eureka Dashboard | http://localhost:8761 | - |
+| RabbitMQ Management | http://localhost:15672 | guest/guest |
+| API Gateway | http://localhost:8080 | - |
+| Zipkin UI | http://localhost:9411 | - |
+| Grafana | http://localhost:3000 | admin/admin |
+| Prometheus | http://localhost:9090 | - |
+| H2 Console | http://localhost:8085/h2-console | - |
 
 ## Documentacion
 
@@ -123,6 +141,8 @@ La documentacion completa se encuentra en la carpeta `docs/`:
 - [Catalogo de Servicios](./docs/SERVICES.md)
 - [Guia de Arranque](./docs/GETTING-STARTED.md)
 - [Guia de Pruebas](./docs/TESTING-GUIDE.md)
+- [Observabilidad](./docs/OBSERVABILITY.md) - Zipkin, Prometheus, Grafana, Loki
+- [Resiliencia](./docs/RESILIENCE.md) - DLQ, Retry, Parking Lot
 
 ## Estado del Proyecto
 
@@ -130,9 +150,10 @@ La documentacion completa se encuentra en la carpeta `docs/`:
 - [x] Fase 2: Servicios Core (Solicitudes, Validacion, Feign)
 - [x] Fase 3: Consumers (Auditoria, Notificaciones, Documentos)
 - [x] Fase 4: Integraciones Externas
-- [ ] Fase 5: Observabilidad (Zipkin)
-- [ ] Fase 6: Metricas (Prometheus, Grafana)
-- [ ] Fase 7: Resiliencia (Resilience4j)
+- [x] Fase 5: Observabilidad (Zipkin - Distributed Tracing)
+- [x] Fase 6: Metricas (Prometheus, Grafana)
+- [x] Fase 6.5: Logs Centralizados (Loki, Promtail)
+- [x] Fase 7: Resiliencia (DLQ, Retry, Parking Lot)
 
 ## Tecnologias
 
@@ -143,5 +164,9 @@ La documentacion completa se encuentra en la carpeta `docs/`:
 - Spring Cloud Gateway
 - OpenFeign
 - RabbitMQ 3.12
+- Zipkin 3.x
+- Prometheus 2.x
+- Grafana 10.x
+- Loki 3.x + Promtail
 - H2 Database
 - Docker & Docker Compose
