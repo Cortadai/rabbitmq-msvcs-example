@@ -50,17 +50,25 @@ flowchart TB
 | Nombre | Tipo | Durable | Descripcion |
 |--------|------|---------|-------------|
 | `solicitudes.exchange` | Topic | Si | Exchange principal para todos los eventos |
-| `solicitudes.dlx` | Topic | Si | Dead Letter Exchange (reservado) |
+| `solicitudes.dlx` | Fanout | Si | Dead Letter Exchange para mensajes fallidos |
 
 ## Colas
 
-| Cola | Durable | Binding Pattern | Consumer |
-|------|---------|-----------------|----------|
-| `auditoria.queue` | Si | `#` | auditoria-service |
-| `notificaciones.queue` | Si | `solicitud.*`, `documento.generado`, `integracion.completada` | notificaciones-service |
-| `documentos.queue` | Si | `solicitud.aprobada` | documentos-service |
-| `integraciones.queue` | Si | `solicitud.aprobada` | integraciones-service |
-| `solicitudes.dlq` | Si | - | Dead Letter Queue (reservado) |
+### Colas Principales
+
+| Cola | Durable | Binding Pattern | Consumer | DLX |
+|------|---------|-----------------|----------|-----|
+| `auditoria.queue` | Si | `#` | auditoria-service | solicitudes.dlx |
+| `notificaciones.queue` | Si | `solicitud.*`, `documento.generado`, `integracion.completada` | notificaciones-service | solicitudes.dlx |
+| `documentos.queue` | Si | `solicitud.aprobada` | documentos-service | solicitudes.dlx |
+| `integraciones.queue` | Si | `solicitud.aprobada` | integraciones-service | solicitudes.dlx |
+
+### Colas de Resiliencia
+
+| Cola | Durable | Proposito | Consumer |
+|------|---------|-----------|----------|
+| `solicitudes.dlq` | Si | Dead Letter Queue - recibe mensajes fallidos | DlqListener (auditoria-service) |
+| `solicitudes.parking-lot` | Si | Mensajes irrecuperables tras max reintentos | Revision manual |
 
 ## Routing Keys
 
@@ -209,12 +217,15 @@ public final class RabbitConstants {
     public static final String SOLICITUDES_EXCHANGE = "solicitudes.exchange";
     public static final String DLX_EXCHANGE = "solicitudes.dlx";
 
-    // Queues
+    // Queues - Principales
     public static final String NOTIFICACIONES_QUEUE = "notificaciones.queue";
     public static final String DOCUMENTOS_QUEUE = "documentos.queue";
     public static final String AUDITORIA_QUEUE = "auditoria.queue";
     public static final String INTEGRACIONES_QUEUE = "integraciones.queue";
+
+    // Queues - Resiliencia
     public static final String DLQ_QUEUE = "solicitudes.dlq";
+    public static final String PARKING_LOT_QUEUE = "solicitudes.parking-lot";
 
     // Routing Keys
     public static final String RK_SOLICITUD_CREADA = "solicitud.creada";
@@ -227,6 +238,12 @@ public final class RabbitConstants {
     // Patterns
     public static final String PATTERN_SOLICITUD_ALL = "solicitud.*";
     public static final String PATTERN_ALL = "#";
+
+    // Retry Configuration
+    public static final int MAX_RETRY_ATTEMPTS = 3;
+    public static final long INITIAL_RETRY_DELAY = 1000L;  // 1 segundo
+    public static final double RETRY_MULTIPLIER = 2.0;
+    public static final long MAX_RETRY_DELAY = 10000L;     // 10 segundos
 }
 ```
 

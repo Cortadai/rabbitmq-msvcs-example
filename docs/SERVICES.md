@@ -22,6 +22,13 @@ graph LR
         INT[integraciones-service]
     end
 
+    subgraph Observability
+        ZIP[zipkin]
+        PROM[prometheus]
+        GRAF[grafana]
+        LOKI[loki]
+    end
+
     GW --> SOL
     GW --> AUD
     SOL --> VAL
@@ -32,6 +39,11 @@ graph LR
     RMQ --> INT
     DOC --> RMQ
     INT --> RMQ
+
+    SOL -.-> ZIP
+    PROM -.-> SOL
+    GRAF --> PROM
+    GRAF --> LOKI
 ```
 
 ---
@@ -362,3 +374,143 @@ common/
 ### No es un servicio desplegable
 
 Este modulo se compila como dependencia JAR para los demas servicios.
+
+---
+
+## Servicios de Observabilidad
+
+### zipkin
+
+**Proposito**: Distributed Tracing - visualizacion de traces entre servicios.
+
+| Propiedad | Valor |
+|-----------|-------|
+| Puerto | 9411 |
+| Imagen | openzipkin/zipkin:3 |
+| Tecnologia | Zipkin Server |
+
+### Endpoints
+
+| Metodo | Endpoint | Descripcion |
+|--------|----------|-------------|
+| GET | `/` | UI de Zipkin |
+| GET | `/api/v2/services` | Lista de servicios |
+| GET | `/api/v2/traces` | Buscar traces |
+| POST | `/api/v2/spans` | Recibir spans |
+
+---
+
+### prometheus
+
+**Proposito**: Recoleccion y almacenamiento de metricas.
+
+| Propiedad | Valor |
+|-----------|-------|
+| Puerto | 9090 |
+| Imagen | prom/prometheus:v2.48.0 |
+| Configuracion | observability/prometheus/prometheus.yml |
+
+### Endpoints
+
+| Metodo | Endpoint | Descripcion |
+|--------|----------|-------------|
+| GET | `/` | UI de Prometheus |
+| GET | `/targets` | Estado de scrape targets |
+| GET | `/api/v1/query` | Ejecutar query PromQL |
+
+---
+
+### grafana
+
+**Proposito**: Visualizacion de metricas, traces y logs.
+
+| Propiedad | Valor |
+|-----------|-------|
+| Puerto | 3000 |
+| Imagen | grafana/grafana:10.2.0 |
+| Credenciales | admin / admin |
+
+### Dashboards incluidos
+
+| Dashboard | Descripcion |
+|-----------|-------------|
+| Microservices Dashboard | Metricas de servicios (HTTP, JVM, RabbitMQ) |
+| Logs Dashboard | Logs centralizados de todos los contenedores |
+
+### Datasources configurados
+
+- **Prometheus**: Metricas
+- **Zipkin**: Traces
+- **Loki**: Logs
+
+---
+
+### loki
+
+**Proposito**: Agregacion de logs.
+
+| Propiedad | Valor |
+|-----------|-------|
+| Puerto | 3100 |
+| Imagen | grafana/loki:3.0.0 |
+| Configuracion | observability/loki/loki-config.yml |
+
+### Endpoints
+
+| Metodo | Endpoint | Descripcion |
+|--------|----------|-------------|
+| GET | `/ready` | Health check |
+| GET | `/loki/api/v1/labels` | Labels disponibles |
+| GET | `/loki/api/v1/query` | Ejecutar query LogQL |
+
+---
+
+### promtail
+
+**Proposito**: Recolector de logs de contenedores Docker.
+
+| Propiedad | Valor |
+|-----------|-------|
+| Puerto | 9080 |
+| Imagen | grafana/promtail:3.0.0 |
+| Configuracion | observability/promtail/promtail-config.yml |
+
+### Funcionamiento
+
+1. Se conecta al Docker socket
+2. Descubre automaticamente contenedores
+3. Recolecta logs stdout/stderr
+4. Envia a Loki con labels (service, container)
+
+---
+
+## Resiliencia
+
+### DlqListener (en auditoria-service)
+
+**Proposito**: Procesar mensajes de la Dead Letter Queue.
+
+### Funcionamiento
+
+1. Consume mensajes de `solicitudes.dlq`
+2. Extrae informacion de headers `x-death`
+3. Si `retry_count < MAX_RETRY_ATTEMPTS`: reintenta con backoff
+4. Si `retry_count >= MAX_RETRY_ATTEMPTS`: envia a `solicitudes.parking-lot`
+
+### Configuracion de Retry
+
+| Parametro | Valor |
+|-----------|-------|
+| Max Attempts | 3 |
+| Initial Delay | 1 segundo |
+| Multiplier | 2.0 |
+| Max Delay | 10 segundos |
+
+### Backoff Pattern
+
+```
+Intento 1: espera 1s
+Intento 2: espera 2s
+Intento 3: espera 4s
+-> Parking Lot
+```

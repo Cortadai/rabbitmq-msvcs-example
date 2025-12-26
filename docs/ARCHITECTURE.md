@@ -35,6 +35,15 @@ flowchart TB
 
     subgraph Observability["Observabilidad"]
         ZIP[Zipkin :9411]
+        PROM[Prometheus :9090]
+        GRAF[Grafana :3000]
+        LOKI[Loki :3100]
+    end
+
+    subgraph Resilience["Resiliencia"]
+        DLX{solicitudes.dlx}
+        DLQ[solicitudes.dlq]
+        PLQ[solicitudes.parking-lot]
     end
 
     subgraph External["Sistemas Externos Simulados"]
@@ -76,6 +85,23 @@ flowchart TB
     NOT -.->|traces| ZIP
     DOC -.->|traces| ZIP
     INT -.->|traces| ZIP
+
+    PROM -.->|scrape metrics| GW
+    PROM -.->|scrape metrics| SOL
+    PROM -.->|scrape metrics| VAL
+    PROM -.->|scrape metrics| AUD
+    PROM -.->|scrape metrics| NOT
+    PROM -.->|scrape metrics| DOC
+    PROM -.->|scrape metrics| INT
+
+    GRAF -->|query| PROM
+    GRAF -->|query| ZIP
+    GRAF -->|query| LOKI
+
+    EXC -->|failed msgs| DLX
+    DLX --> DLQ
+    DLQ -->|retry| EXC
+    DLQ -->|max retries| PLQ
 ```
 
 ## Patrones de Comunicacion
@@ -247,3 +273,33 @@ stateDiagram-v2
 - Registro completo de la historia del sistema
 - Query de eventos via REST
 - No es event sourcing puro (no reconstruccion de estado)
+
+### ADR-005: Observabilidad con 3 Pilares
+
+**Contexto**: Necesitamos visibilidad completa del sistema distribuido.
+
+**Decision**: Implementar los 3 pilares de observabilidad:
+- **Traces**: Zipkin con Micrometer Tracing
+- **Metricas**: Prometheus + Grafana
+- **Logs**: Loki + Promtail
+
+**Consecuencias**:
+- Trazabilidad end-to-end de requests
+- Metricas en tiempo real de todos los servicios
+- Logs centralizados con correlacion via traceId
+- Dashboards unificados en Grafana
+
+### ADR-006: Resiliencia con DLQ y Parking Lot
+
+**Contexto**: Los mensajes pueden fallar en el procesamiento.
+
+**Decision**: Implementar patron Dead Letter Queue con:
+- DLX (Fanout Exchange) para mensajes fallidos
+- DLQ para reintentos con backoff exponencial
+- Parking Lot para mensajes irrecuperables
+
+**Consecuencias**:
+- Mensajes no se pierden ante fallos
+- Reintentos automaticos (3 intentos, backoff 1s->2s->4s)
+- Mensajes irrecuperables quedan en parking lot para revision manual
+- Requiere monitoreo de DLQ y parking lot
